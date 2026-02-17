@@ -89,7 +89,7 @@ export const updateRequestStatus = async (req, res) => {
 export const uploadCallLog = async (req, res) => {
   try {
     console.log("[CallLog] upload request body:", req.body);
-    const { callerName, familyHead,rshipManagerName, type, timestamp, duration, notes, simslot, simSlot, isWork } = req.body;
+    const { callerName, familyHead, rshipManagerName, type, timestamp, duration, notes, simslot, simSlot, isWork } = req.body;
     const uploadedBy = req.user.name;
 
     if (!callerName || !type || !timestamp) {
@@ -133,9 +133,9 @@ export const uploadCallLog = async (req, res) => {
 export const getCallLogs = async (req, res) => {
   try {
     console.log("[GetCallLogs] request body:", req.body, "query:", req.query);
-    
+
     // Added startDate and endDate to query params
-    const { rshipManagerName, date, uploadedBy, showNotes, startDate, endDate } = req.query; 
+    const { rshipManagerName, date, uploadedBy, showNotes, startDate, endDate } = req.query;
     const filter = {};
 
     // 1. Filter by Relationship Manager Name (Case-insensitive)
@@ -159,13 +159,13 @@ export const getCallLogs = async (req, res) => {
       if (!isNaN(startOfDay.getTime())) {
         filter.timestamp = { $gte: startOfDay, $lte: endOfDay };
       } else {
-         return res.status(400).json({ message: "Invalid date format. Use YYYY-MM-DD" });
+        return res.status(400).json({ message: "Invalid date format. Use YYYY-MM-DD" });
       }
     } else if (startDate || endDate) {
       // Use provided range, fallback to epoch/now if one is missing
       const start = startDate ? new Date(startDate) : new Date(0);
       const end = endDate ? new Date(endDate) : new Date();
-      
+
       if (startDate) start.setHours(0, 0, 0, 0);
       if (endDate) end.setHours(23, 59, 59, 999);
 
@@ -176,7 +176,7 @@ export const getCallLogs = async (req, res) => {
       todayStart.setHours(0, 0, 0, 0);
       const todayEnd = new Date();
       todayEnd.setHours(23, 59, 59, 999);
-      
+
       filter.timestamp = { $gte: todayStart, $lte: todayEnd };
     }
 
@@ -217,7 +217,7 @@ export const getLegacyData = async (req, res) => {
     ]);
 
     const excludedNames = new Set(personalRequests.map((r) => normalizeName(r.requestedContact)));
-    
+
     // Calculate family AUM totals first
     const familyAumMap = {};
     mintResults.forEach((doc) => {
@@ -237,7 +237,7 @@ export const getLegacyData = async (req, res) => {
       .map((doc) => {
         const familyHeadName = (doc["FAMILY HEAD"] || "").replace(/"/g, "");
         const familyAumTotal = familyAumMap[familyHeadName] || 0;
-        
+
         return {
           name: doc.NAME,
           number: (doc.MOBILE || "").replace(/"/g, ""),
@@ -289,7 +289,7 @@ export const syncUserDetails = async (req, res) => {
 
     const updatedUser = await UserDetailsModel.findOneAndUpdate(
       { email: email },
-      { 
+      {
         username,
         email,
         phoneModel,
@@ -303,11 +303,11 @@ export const syncUserDetails = async (req, res) => {
 
     console.log(`[UserDetails] Synced for user: ${username}, email: ${email}, phoneModel: ${phoneModel}, osLevel: ${osLevel}, appVersion: ${appVersion}, department: ${department}, lastSeen: ${lastSeen}`);
 
-     return res.status(200).json({
+    return res.status(200).json({
       message: "User details synced successfully",
       user: updatedUser
     });
-    
+
   } catch (error) {
     console.error("[UserDetails] Error syncing:", error.message);
     return res.status(500).json({ message: "Error syncing details", error: error.message });
@@ -318,7 +318,7 @@ export const getAllUserDetails = async (req, res) => {
   try {
     // Fetch all users, sorted by 'lastSeen' (newest first)
     const users = await UserDetailsModel.find({}).sort({ lastSeen: -1 });
-    
+
     res.status(200).json(users);
   } catch (error) {
     console.error("[GetUsers] Error fetching:", error.message);
@@ -334,7 +334,7 @@ export const getSmsLogs = async (req, res) => {
     // MODIFIED: Removed the filter to return ALL logs
     // Added .sort({ timestamp: -1 }) to show newest messages at the top
     const logs = await SmsLogModel.find({}).sort({ timestamp: -1 });
-    
+
     console.log(`[getSmsLogs] Found ${logs.length} total logs`);
     res.status(200).json(logs);
   } catch (err) {
@@ -355,7 +355,7 @@ export const createSmsLog = async (req, res) => {
       sender,
       message,
       timestamp,
-      uploadedBy: userId, 
+      uploadedBy: userId,
     });
     console.log(`[createSmsLog] Log created for user ${userId} with _id: ${newLog._id}`);
     res.status(201).json(newLog);
@@ -390,11 +390,11 @@ export const getEmployeePhoneDetails = async (req, res) => {
 
     for (const emp of employees) {
       const rawPhone = emp.onboarding?.userFilledInfo?.personalDetails?.phone;
-      
+
       if (rawPhone) {
         // Trim for unique check (handles spaces)
         const normalizedPhone = rawPhone.toString().trim();
-        
+
         // Only process if we haven't seen this trimmed number before
         if (!seenPhones.has(normalizedPhone)) {
           seenPhones.add(normalizedPhone);
@@ -413,7 +413,7 @@ export const getEmployeePhoneDetails = async (req, res) => {
         const personalDetails = emp.onboarding?.userFilledInfo?.personalDetails;
         const firstName = personalDetails?.firstName || "";
         const lastName = personalDetails?.lastName || "";
-        
+
         // Combine and trim extra spaces
         const fullName = `${firstName} ${lastName}`.trim();
         displayName = fullName || "N/A";
@@ -423,7 +423,7 @@ export const getEmployeePhoneDetails = async (req, res) => {
         name: displayName,
         email: emp.email || "N/A",
         phone: emp.onboarding?.userFilledInfo?.personalDetails?.phone?.trim() || "N/A",
-        department: emp.department?.name || "N/A", 
+        department: emp.department?.name || "N/A",
       };
     });
 

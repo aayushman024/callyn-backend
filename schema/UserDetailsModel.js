@@ -8,9 +8,9 @@ const UserDetailsSchema = new mongoose.Schema({
   osLevel: String,
   appVersion: String,
   lastSeen: { type: Date, default: Date.now },
-}, { 
+}, {
   collection: 'callyn-user-details',
-  timestamps: true 
+  timestamps: true
 });
 
 export default mongoose.model("UserDetails", UserDetailsSchema);

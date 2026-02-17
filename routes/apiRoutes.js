@@ -13,8 +13,13 @@ import {
   getCallLogs,
   getSmsLogs,
   createSmsLog,
-  getCRMData
+  getCRMData,
 } from "../controllers/appController.js";
+
+import {
+  getViewLimitStatus,
+  incrementViewCount
+} from "../utils/ViewLimitUtil.js";
 
 const router = express.Router();
 
@@ -44,5 +49,9 @@ router.get("/getEmployeePhoneDetails", protect, getEmployeePhoneDetails);
 
 // CRM Sync Route
 router.get("/getCRMData", protect, getCRMData);
+
+//view limit status
+router.get("/view-limit/status", protect, getViewLimitStatus);
+router.post("/view-limit/increment", protect, incrementViewCount);
 
 export default router;

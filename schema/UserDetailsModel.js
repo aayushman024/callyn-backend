@@ -8,6 +8,10 @@ const UserDetailsSchema = new mongoose.Schema({
   osLevel: String,
   appVersion: String,
   lastSeen: { type: Date, default: Date.now },
+  viewLimit: {
+    count: { type: Number, default: 0 },
+    lastViewDate: { type: String, default: null }
+  }
 }, {
   collection: 'callyn-user-details',
   timestamps: true
